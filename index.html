@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>عرض الصورة</title>
+    <!-- خطوط عربية مختلفة من Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@700&family=Aref+Ruqaa:wght@700&family=Cairo:wght@900&family=Changa:wght@800&family=El+Messiri:wght@700&family=Lalezar&family=Lemonada:wght@700&family=Reem+Kufi:wght@700&display=swap" rel="stylesheet">
+    
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: #090909;
+            height: 100vh;
+            width: 100vw;
+            overflow: hidden;
+            position: relative;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        /* خلفية الكلمات التي تملأ الشاشة بالكامل */
+        #bg-container {
+            position: fixed;
+            inset: -20px;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-content: space-between;
+            gap: 10px 15px;
+            z-index: 1;
+            user-select: none;
+            pointer-events: none;
+        }
+
+        .word-item {
+            font-size: 1.8rem;
+            font-weight: bold;
+            white-space: nowrap;
+            transition: color 0.3s ease, transform 0.3s ease;
+            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.9);
+        }
+
+        /* حاوية الصورة والزرار في المنتصف */
+        .center-card {
+            position: relative;
+            z-index: 10;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 14px;
+            padding: 12px;
+            background: rgba(15, 15, 15, 0.9);
+            border-radius: 18px;
+            box-shadow: 0 0 35px rgba(0, 0, 0, 1);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+        }
+
+        /* إطار الصورة لوضع البانر فوقها على اليمين */
+        .image-frame {
+            position: relative;
+            display: inline-block;
+            border-radius: 12px;
+            overflow: hidden;
+        }
+
+        .image-frame img {
+            width: 240px;
+            height: auto;
+            max-height: 48vh;
+            object-fit: cover;
+            border-radius: 12px;
+            border: 3px solid #fff;
+            display: block;
+        }
+
+        /* بانر داخل الصورة فوق على اليمين */
+        .img-banner {
+            position: absolute;
+            top: 8px;
+            right: 8px;
+            z-index: 5;
+            padding: 5px 10px;
+            border-radius: 7px;
+            background: rgba(217, 4, 41, 0.94);
+            color: #ffffff;
+            border: 1.5px solid #ffe066;
+            font-family: 'Cairo', sans-serif;
+            font-size: 0.78rem;
+            font-weight: 900;
+            line-height: 1.2;
+            text-shadow: 0 1px 4px rgba(0, 0, 0, 0.85);
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.75);
+            pointer-events: none;
+            white-space: nowrap;
+        }
+
+        /* تصميم زرار تشغيل الريكورد */
+        #record-btn {
+            width: 100%;
+            padding: 12px 20px;
+            border: none;
+            border-radius: 12px;
+            background: linear-gradient(135deg, #ff3b30, #ff9500);
+            color: #fff;
+            font-family: 'Cairo', sans-serif;
+            font-size: 1.1rem;
+            font-weight: 900;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(255, 59, 48, 0.4);
+            transition: transform 0.2s ease, opacity 0.2s ease;
+        }
+
+        #record-btn:hover {
+            transform: scale(1.03);
+        }
+
+        #record-btn:active {
+            transform: scale(0.97);
+        }
+
+        @media (max-width: 600px) {
+            .image-frame img {
+                width: 180px;
+            }
+            .img-banner {
+                top: 6px;
+                right: 6px;
+                padding: 4px 8px;
+                font-size: 0.68rem;
+            }
+            .word-item {
+                font-size: 1.3rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- حاوية الخلفية -->
+    <div id="bg-container"></div>
+
+    <!-- الصورة وزرار الريكورد في منتصف الشاشة -->
+    <div class="center-card">
+        <div class="image-frame">
+            <img src="خالد.webp" alt="صورة">
+            <span class="img-banner">ابويا وسيدي يوسف عوده</span>
+        </div>
+        <button id="record-btn" type="button">▶ تشغيل الريكورد</button>
+    </div>
+
+    <!-- ملف الصوت (غير الاسم والامتداد حسب ملفك) -->
+    <audio id="my-record" src="خالد صوت.mp3"></audio>
+
+    <script>
+        const fonts = [
+            "'Cairo', sans-serif",
+            "'Amiri', serif",
+            "'Changa', sans-serif",
+            "'Lalezar', cursive",
+            "'Reem Kufi', sans-serif",
+            "'Aref Ruqaa', serif",
+            "'El Messiri', sans-serif",
+            "'Lemonada', cursive"
+        ];
+
+        const colors = [
+            "#FF3B30", "#FF9500", "#FFCC00", "#4CD964", 
+            "#5AC8FA", "#007AFF", "#AF52DE", "#FF2D55", 
+            "#00FFFF", "#FF00FF", "#ADFF2F", "#FF6B6B",
+            "#4ECDC4", "#FFE66D", "#FFFFFF", "#FF9F1C"
+        ];
+
+        const container = document.getElementById('bg-container');
+
+        function randomFrom(arr) {
+            return arr[Math.floor(Math.random() * arr.length)];
+        }
+
+        function styleWord(el) {
+            el.style.fontFamily = randomFrom(fonts);
+            el.style.color = randomFrom(colors);
+            const angle = Math.floor(Math.random() * 14) - 7;
+            el.style.transform = `rotate(${angle}deg)`;
+        }
+
+        function generateWords() {
+            container.innerHTML = '';
+            const totalWords = Math.ceil((window.innerWidth * window.innerHeight) / 5500);
+
+            for (let i = 0; i < totalWords; i++) {
+                const span = document.createElement('span');
+                span.className = 'word-item';
+                span.textContent = 'انا المتناك';
+                styleWord(span);
+                container.appendChild(span);
+            }
+        }
+
+        generateWords();
+        window.addEventListener('resize', generateWords);
+
+        setInterval(() => {
+            const allWords = document.querySelectorAll('.word-item');
+            allWords.forEach(word => {
+                if (Math.random() > 0.35) {
+                    styleWord(word);
+                }
+            });
+        }, 500);
+
+        // التحكم في تشغيل وإيقاف الريكورد
+        const recordAudio = document.getElementById('my-record');
+        const recordBtn = document.getElementById('record-btn');
+
+        recordBtn.addEventListener('click', () => {
+            if (recordAudio.paused) {
+                recordAudio.play();
+                recordBtn.textContent = '⏸ إيقاف الريكورد';
+                recordBtn.style.background = 'linear-gradient(135deg, #34c759, #00c7be)';
+            } else {
+                recordAudio.pause();
+                recordBtn.textContent = '▶ تشغيل الريكورد';
+                recordBtn.style.background = 'linear-gradient(135deg, #ff3b30, #ff9500)';
+            }
+        });
+
+        // إعادة شكل الزرار لما الريكورد يخلص
+        recordAudio.addEventListener('ended', () => {
+            recordBtn.textContent = '▶ تشغيل الريكورد';
+            recordBtn.style.background = 'linear-gradient(135deg, #ff3b30, #ff9500)';
+        });
+    </script>
+</body>
+</html>
